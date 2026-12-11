@@ -629,6 +629,7 @@ def generate_stub(root: Path) -> str:
             [
                 ("float", "boolean", True),
                 ("pin", "boolean", True),
+                ("always_on_top", "boolean", True),
             ],
         )
     )

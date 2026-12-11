@@ -9,6 +9,7 @@ namespace Desktop::View {
     struct SWindowStateUpdate {
         std::optional<bool> floating;
         std::optional<bool> pinned;
+        std::optional<bool> alwaysOnTop;
     };
 
     class CWindowStateEventTracker {
@@ -21,8 +22,9 @@ namespace Desktop::View {
 
       private:
         struct SWindowStateSnapshot {
-            bool floating = false;
-            bool pinned   = false;
+            bool floating    = false;
+            bool pinned      = false;
+            bool alwaysOnTop = false;
         };
 
         SWindowStateSnapshot                snapshot() const;

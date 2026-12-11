@@ -1308,6 +1308,11 @@ void CWindow::mapWindow() {
         else
             m_state &= ~WINDOW_STATE_PINNED;
 
+        if (m_ruleApplicator->static_.alwaysOnTop.value_or(sc<bool>(m_state & WINDOW_STATE_ALWAYS_ON_TOP)))
+            m_state |= WINDOW_STATE_ALWAYS_ON_TOP;
+        else
+            m_state &= ~WINDOW_STATE_ALWAYS_ON_TOP;
+
         if (m_ruleApplicator->static_.fullscreenStateClient || m_ruleApplicator->static_.fullscreenStateInternal) {
             requestedFSState = Fullscreen::SFullscreenMode{
                 .internal = sc<Fullscreen::eFullscreenMode>(m_ruleApplicator->static_.fullscreenStateInternal.value_or(0)),
@@ -1361,9 +1366,11 @@ void CWindow::mapWindow() {
     if (CAsyncDialogBox::isAsyncDialogBox(m_backend->pid()))
         m_closeableSince = Time::steadyNow() + std::chrono::years(10 /* Should be enough, no? */);
 
-    // disallow tiled pinned
-    if ((m_state & WINDOW_STATE_PINNED) && !m_target->floating())
+    // disallow tiled pinned and always-on-top
+    if (!m_target->floating()) {
         m_state &= ~WINDOW_STATE_PINNED;
+        m_state &= ~WINDOW_STATE_ALWAYS_ON_TOP;
+    }
 
     CVarList2 WORKSPACEARGS = CVarList2(std::move(requestedWorkspace), 0, ' ', false, false);
 

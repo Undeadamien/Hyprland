@@ -45,11 +45,13 @@ void CWindowStateEventTracker::emitUpdate(uint64_t sequence) {
         update.floating = STATE.floating;
     if (STATE.pinned != m_lastState->pinned)
         update.pinned = STATE.pinned;
+    if (STATE.alwaysOnTop != m_lastState->alwaysOnTop)
+        update.alwaysOnTop = STATE.alwaysOnTop;
 
     m_lastState = STATE;
     m_pending   = false;
 
-    if (!update.floating.has_value() && !update.pinned.has_value())
+    if (!update.floating.has_value() && !update.pinned.has_value() && !update.alwaysOnTop.has_value())
         return;
 
     Event::bus()->m_events.window.updateState.emit(m_window.m_self.lock(), update);
@@ -57,7 +59,8 @@ void CWindowStateEventTracker::emitUpdate(uint64_t sequence) {
 
 CWindowStateEventTracker::SWindowStateSnapshot CWindowStateEventTracker::snapshot() const {
     return {
-        .floating = m_window.isFloating(),
-        .pinned   = sc<bool>(m_window.m_state & WINDOW_STATE_PINNED),
+        .floating    = m_window.isFloating(),
+        .pinned      = sc<bool>(m_window.m_state & WINDOW_STATE_PINNED),
+        .alwaysOnTop = sc<bool>(m_window.m_state & WINDOW_STATE_ALWAYS_ON_TOP),
     };
 }

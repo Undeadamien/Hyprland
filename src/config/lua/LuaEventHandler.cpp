@@ -73,7 +73,7 @@ CLuaEventHandler::CLuaEventHandler(CLuaCaller& caller) : m_caller(caller) {
     m_listeners.push_back(bus()->m_events.window.updateState.listen([this](PHLWINDOW w, const Desktop::View::SWindowStateUpdate& changes) {
         dispatch("window.update_state", 2, [&](lua_State* L) {
             CLuaWindow::push(L, w);
-            lua_createtable(L, 0, 2);
+            lua_createtable(L, 0, 3);
             if (changes.floating.has_value()) {
                 lua_pushboolean(L, *changes.floating);
                 lua_setfield(L, -2, "float");
@@ -81,6 +81,10 @@ CLuaEventHandler::CLuaEventHandler(CLuaCaller& caller) : m_caller(caller) {
             if (changes.pinned.has_value()) {
                 lua_pushboolean(L, *changes.pinned);
                 lua_setfield(L, -2, "pin");
+            }
+            if (changes.alwaysOnTop.has_value()) {
+                lua_pushboolean(L, *changes.alwaysOnTop);
+                lua_setfield(L, -2, "always_on_top");
             }
         });
     }));

@@ -112,6 +112,7 @@ static bool allowedOverFullscreen(PHLWINDOW window, PHLWINDOW fullscreen) {
     return window->fullscreenPolicy().effectiveAllowedOverFullscreen({
         .isFullscreenWindow    = window == fullscreen,
         .pinned                = sc<bool>(window->m_state & Desktop::View::WINDOW_STATE_PINNED),
+        .alwaysOnTop           = sc<bool>(window->m_state & Desktop::View::WINDOW_STATE_ALWAYS_ON_TOP),
         .groupedWithFullscreen = fullscreen && fullscreen->grouping().group() && fullscreen->grouping().group()->has(window),
     });
 }

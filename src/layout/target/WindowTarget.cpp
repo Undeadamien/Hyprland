@@ -297,6 +297,10 @@ void CWindowTarget::setFloating(bool x) {
 
     m_floating = x;
     m_window->m_state &= ~Desktop::View::WINDOW_STATE_PINNED;
+    if (m_floating && m_window->m_ruleApplicator->static_.alwaysOnTop.value_or(sc<bool>(m_window->m_state & Desktop::View::WINDOW_STATE_ALWAYS_ON_TOP)))
+        m_window->m_state |= Desktop::View::WINDOW_STATE_ALWAYS_ON_TOP;
+    else
+        m_window->m_state &= ~Desktop::View::WINDOW_STATE_ALWAYS_ON_TOP;
     m_window->stateTracker().scheduleUpdate();
 
     m_window->m_ruleApplicator->propertiesChanged(Desktop::Rule::RULE_PROP_FLOATING);

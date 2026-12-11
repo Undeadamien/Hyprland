@@ -446,6 +446,7 @@ void IHyprRenderer::renderWorkspaceWindowsFullscreen(CRenderContext& ctx, PHLMON
         return; // this will produce one blank frame. Oh well.
 
     // then render windows over fullscreen.
+    std::vector<PHLWINDOW> alwaysOnTopWindows;
     for (auto const& w : Desktop::windowState()->windows()) {
         if (mode != eSceneMode::MONITOR && w->isFloating() && (w->m_state & WINDOW_STATE_PINNED))
             continue;
@@ -464,6 +465,15 @@ void IHyprRenderer::renderWorkspaceWindowsFullscreen(CRenderContext& ctx, PHLMON
         if (mismatchedSpecialWorkspace)
             continue;
 
+        if (w->m_state & WINDOW_STATE_ALWAYS_ON_TOP) {
+            alwaysOnTopWindows.emplace_back(w);
+            continue;
+        }
+
+        renderWindow(ctx, w, pMonitor, w->presentation().renderPresentation(mode), time, true, RENDER_PASS_ALL);
+    }
+
+    for (auto const& w : alwaysOnTopWindows) {
         renderWindow(ctx, w, pMonitor, w->presentation().renderPresentation(mode), time, true, RENDER_PASS_ALL);
     }
     renderFadeouts(ctx, pMonitor, Desktop::FADEOUT_PLANE_WINDOW_OVER_FULLSCREEN, pWorkspace, mode);
@@ -546,6 +556,7 @@ void IHyprRenderer::renderWorkspaceWindows(CRenderContext& ctx, PHLMONITOR pMoni
     }
 
     // floating on top
+    std::vector<PHLWINDOW> alwaysOnTopWindows;
     for (auto& w : windows) {
         if (!w)
             continue;
@@ -562,8 +573,17 @@ void IHyprRenderer::renderWorkspaceWindows(CRenderContext& ctx, PHLMONITOR pMoni
         if (!IGNORE_SPECIAL_CHECK && SPECIAL != w->presentation().onSpecialWorkspace())
             continue;
 
+        if (w->m_state & WINDOW_STATE_ALWAYS_ON_TOP) {
+            alwaysOnTopWindows.emplace_back(w.lock());
+            continue;
+        }
+
         // render the bad boy
         renderWindow(ctx, w.lock(), pMonitor, w->presentation().renderPresentation(mode), time, true, RENDER_PASS_ALL);
+    }
+
+    for (auto const& w : alwaysOnTopWindows) {
+        renderWindow(ctx, w, pMonitor, w->presentation().renderPresentation(mode), time, true, RENDER_PASS_ALL);
     }
     renderFadeouts(ctx, pMonitor, Desktop::FADEOUT_PLANE_WINDOW_FLOATING, pWorkspace, mode);
 }

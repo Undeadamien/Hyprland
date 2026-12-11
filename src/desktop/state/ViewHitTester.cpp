@@ -78,7 +78,7 @@ PHLWINDOW CViewHitTester::windowAtInternal(const Vector2D& pos, uint16_t propert
     }
 
     auto windowForWorkspace = [&](bool special) -> PHLWINDOW {
-        auto floating = [&](bool aboveFullscreen) -> PHLWINDOW {
+        auto floating = [&](bool aboveFullscreen, bool alwaysOnTop) -> PHLWINDOW {
             for (auto const& w : WINDOWS | std::views::reverse) {
                 if (special && !w->onSpecialWorkspace()) // because special floating may creep up into regular
                     continue;
@@ -101,7 +101,8 @@ PHLWINDOW CViewHitTester::windowAtInternal(const Vector2D& pos, uint16_t propert
 
                 const bool ON_WORKSPACE = workspace ? w->m_workspace == workspace : w->m_workspace->visible();
                 if (w->isFloating() && w->mapped() && ON_WORKSPACE && w->acceptsInput() && !(w->m_state & WINDOW_STATE_PINNED) &&
-                    !w->m_ruleApplicator->noFocus().valueOrDefault() && w != ignoreWindow && (!aboveFullscreen || w->isAllowedOverFullscreen()) && !isShadowedByModal(w)) {
+                    !w->m_ruleApplicator->noFocus().valueOrDefault() && w != ignoreWindow && (!aboveFullscreen || w->isAllowedOverFullscreen()) &&
+                    sc<bool>(w->m_state & WINDOW_STATE_ALWAYS_ON_TOP) == alwaysOnTop && !isShadowedByModal(w)) {
                     // OR windows should add focus to parent
                     if (w->shouldntFocus() && !w->backend().traits().overrideRedirect)
                         continue;
@@ -135,13 +136,22 @@ PHLWINDOW CViewHitTester::windowAtInternal(const Vector2D& pos, uint16_t propert
 
         if (properties & ALLOW_FLOATING) {
             // first loop over floating cuz they're above, m_lWindows should be sorted bottom->top, for tiled it doesn't matter.
-            auto found = floating(true);
+            auto found = floating(true, true);
+            if (found)
+                return found;
+
+            found = floating(true, false);
             if (found)
                 return found;
         }
 
-        if (properties & FLOATING_ONLY)
-            return floating(false);
+        if (properties & FLOATING_ONLY) {
+            auto found = floating(false, true);
+            if (found)
+                return found;
+
+            return floating(false, false);
+        }
 
         const auto PWORKSPACE = workspace ? workspace : special ? PMONITOR->m_activeSpecialWorkspace : PMONITOR->m_activeWorkspace;
 
@@ -158,7 +168,11 @@ PHLWINDOW CViewHitTester::windowAtInternal(const Vector2D& pos, uint16_t propert
                 return nullptr;
         }
 
-        auto found = floating(false);
+        auto found = floating(false, true);
+        if (found)
+            return found;
+
+        found = floating(false, false);
         if (found)
             return found;
 

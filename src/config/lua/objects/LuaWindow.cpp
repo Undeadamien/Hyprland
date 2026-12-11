@@ -166,6 +166,8 @@ static int windowIndex(lua_State* L) {
         lua_pushboolean(L, w->backend().traits().csd);
     else if (key == "pinned")
         lua_pushboolean(L, sc<bool>(w->m_state & Desktop::View::WINDOW_STATE_PINNED));
+    else if (key == "always_on_top")
+        lua_pushboolean(L, sc<bool>(w->m_state & Desktop::View::WINDOW_STATE_ALWAYS_ON_TOP));
     else if (key == "pin_fullscreened")
         lua_pushboolean(L, w->fullscreenPolicy().pinFullscreened());
     else if (key == "fullscreen") {
